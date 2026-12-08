@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ChuroViaje</title>
+<link rel="stylesheet" href="lib/reset.css">
+<link rel="stylesheet" href="lib/reveal.css">
+<style>
+  /* ---------- Fuentes de la plantilla (locales: funciona sin internet) ---------- */
+  @font-face { font-family: "Figtree"; font-weight: 400; src: url(fonts/figtree-latin-400-normal.woff2) format("woff2"); }
+  @font-face { font-family: "Figtree"; font-weight: 500; src: url(fonts/figtree-latin-500-normal.woff2) format("woff2"); }
+  @font-face { font-family: "Figtree"; font-weight: 600; src: url(fonts/figtree-latin-600-normal.woff2) format("woff2"); }
+  @font-face { font-family: "Hanken Grotesk"; font-weight: 300; src: url(fonts/hanken-grotesk-latin-300-normal.woff2) format("woff2"); }
+  @font-face { font-family: "Hanken Grotesk"; font-weight: 400; src: url(fonts/hanken-grotesk-latin-400-normal.woff2) format("woff2"); }
+  @font-face { font-family: "Hanken Grotesk"; font-weight: 500; src: url(fonts/hanken-grotesk-latin-500-normal.woff2) format("woff2"); }
+  @font-face { font-family: "Hanken Grotesk"; font-weight: 600; src: url(fonts/hanken-grotesk-latin-600-normal.woff2) format("woff2"); }
+
+  /* ---------- Colores de la plantilla "Elegant Black & White" ---------- */
+  :root {
+    --bg: #fdfdfd;      /* fondo */
+    --ink: #333333;     /* texto, marco y cuadros oscuros */
+    --circle: #e8e7e7;  /* círculos grises */
+    --soft: #b2b2b2;
+    --mid: #777777;
+    --title: "Figtree", Arial, sans-serif;
+    --body: "Hanken Grotesk", Arial, sans-serif;
+  }
+
+  html, body { background: var(--bg); }
+  .reveal { font-family: var(--body); color: var(--ink); font-size: 32px; }
+  .reveal .slides { text-align: left; }
+  .reveal .slides section { padding: 0; width: 1920px; height: 1080px; box-sizing: border-box; overflow: hidden; }
+  .reveal h1, .reveal h2, .reveal h3 { font-family: var(--title); font-weight: 500; color: var(--ink); margin: 0; line-height: 1.1; text-transform: none; letter-spacing: 0; }
+  .reveal p { margin: 0; line-height: 1.4; }
+  .reveal img, .reveal video { margin: 0; max-width: none; max-height: none; }
+
+  /* ---------- Decoración de la plantilla: marco, líneas y círculo ---------- */
+  .deco { position: absolute; inset: 0; pointer-events: none; }
+  .circle { position: absolute; border-radius: 50%; background: var(--circle); z-index: 0; }
+  .frame { position: absolute; border: 3px solid var(--ink); z-index: 1; }
+  .vline { position: absolute; width: 3px; background: var(--ink); z-index: 1; }
+  /* marco estándar: 0.8in, 0.58in, 8.42in × 4.46in sobre 10in × 5.625in */
+  .frame.std { left: 154px; top: 111px; width: 1616px; height: 857px; }
+  .vline.tl { left: 154px; top: 0; height: 112px; }
+  .vline.br { left: 1767px; top: 966px; height: 114px; }
+  .content { position: absolute; z-index: 2; }
+
+  /* Cuadro oscuro con número (motivo de la plantilla) */
+  .badge { display: inline-flex; align-items: center; justify-content: center; background: var(--ink); color: #fff; font-family: var(--title); font-weight: 400; }
+  .badge.sm { width: 64px; height: 54px; font-size: 26px; }
+  .badge.corner { position: absolute; left: 152px; top: 111px; width: 173px; height: 148px; font-size: 76px; z-index: 3; }
+
+  .slide-title { font-size: 66px; }
+  .sub { font-size: 32px; color: var(--ink); margin-top: 18px; }
+
+  /* Número de diapositiva y controles */
+  .reveal .slide-number { background: transparent; color: var(--mid); font-family: var(--body); font-size: 18px; right: 40px; bottom: 26px; }
+  .reveal .slide-number a { color: inherit; text-decoration: none; }
+  .reveal .controls { color: var(--ink); }
+  .reveal .progress { color: var(--ink); height: 3px; }
+
+  /* Fragmentos: aparición suave */
+  .reveal .fragment.rise { opacity: 0; transform: translateY(20px); transition: all .55s ease; }
+  .reveal .fragment.rise.visible { opacity: 1; transform: none; }
+
+  /* ---------- 1. Gancho ---------- */
+  .hook .content { left: 232px; top: 180px; right: 232px; }
+  .photos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 44px; margin-top: 56px; }
+  .photo { margin: 0; }
+  .ph-box { position: relative; height: 500px; background: var(--circle); overflow: hidden; display: flex; align-items: center; justify-content: center; }
+  .ph-box img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: grayscale(100%); }
+  .ph-box .ph { text-align: center; color: var(--mid); font-size: 22px; line-height: 1.6; padding: 0 30px; }
+  .ph-box .ph b { display: block; color: var(--ink); font-weight: 500; font-size: 26px; }
+  .photo figcaption { display: flex; align-items: center; gap: 18px; margin-top: 22px; font-size: 27px; white-space: nowrap; }
+
+  /* ---------- 2. Promesa (estilo "número grande") ---------- */
+  .promise .lead { left: 547px; top: 280px; font-size: 36px; color: var(--mid); }
+  .promise .box { left: 547px; top: 370px; width: 1223px; box-sizing: border-box; background: var(--ink); color: #fff; padding: 46px 60px 52px; }
+  .promise .box h2 { color: #fff; font-size: 88px; font-weight: 400; }
+  .promise .box h2 b { font-weight: 600; }
+
+  /* ---------- 3. Marca (estilo portada) ---------- */
+  .brand .content { left: 228px; top: 200px; }
+  .logo { display: block; border-radius: 22% / 30%; }
+  .brand .logo { width: 300px; margin-bottom: 30px; }
+  .brand h1 { font-size: 190px; font-weight: 500; letter-spacing: -0.01em; }
+  .brand .sub { font-size: 40px; margin-top: 20px; }
+
+  /* ---------- 4. Qué hace ---------- */
+  .what .content { left: 232px; top: 168px; right: 232px; }
+  .features { display: grid; grid-template-columns: repeat(4, 1fr); gap: 44px; margin-top: 40px; }
+  .phone { width: 206px; height: 444px; border: 3px solid var(--ink); border-radius: 28px; padding: 6px; box-sizing: border-box; background: #fff; }
+  .phone img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top; border-radius: 21px; }
+  .feature .head { display: flex; align-items: center; gap: 18px; margin-top: 26px; }
+  .feature h3 { font-size: 34px; }
+  .feature p { font-size: 25px; margin-top: 12px; color: var(--ink); max-width: 330px; }
+
+  /* ---------- 5. Por qué es seguro (estilo lista con conectores) ---------- */
+  .trust .title { left: 232px; top: 168px; }
+  .reasons { position: absolute; left: 154px; top: 330px; width: 1210px; list-style: none; margin: 0; padding: 0; z-index: 2; }
+  .reasons li { position: relative; display: flex; align-items: flex-start; gap: 30px; height: 124px; padding-left: 120px; }
+  .reasons li::before { content: ""; position: absolute; left: 0; top: 26px; width: 104px; height: 3px; background: var(--ink); }
+  .reasons li .badge.sm { flex: 0 0 auto; display: inline-flex; margin-top: 0; font-size: 26px; line-height: 1; }
+  .reasons li b { display: block; font-family: var(--title); font-weight: 500; font-size: 36px; line-height: 1.1; }
+  .reasons li span { display: block; font-size: 25px; margin-top: 6px; line-height: 1.35; }
+  .trust .phone { position: absolute; left: 1420px; top: 300px; width: 254px; height: 548px; z-index: 2; }
+
+  /* ---------- 6. Entrada al video ---------- */
+  .demo .content { left: 232px; top: 0; height: 1080px; display: flex; flex-direction: column; justify-content: center; }
+  .demo h2 { font-size: 120px; }
+
+  /* ---------- 7. Solo el video, centrado sobre gris oscuro ---------- */
+  .video-only .video-area { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
+  .video-only video { height: 1080px; width: auto; max-width: 100%; display: block; background: #333; }
+  .video-only .ph { display: none; text-align: center; color: #bdbdbd; font-size: 26px; line-height: 1.7; }
+  .video-only .ph b { display: block; color: #fff; font-weight: 500; font-size: 32px; }
+  .video-only .ph .play { width: 0; height: 0; border-left: 52px solid #fff; border-top: 32px solid transparent; border-bottom: 32px solid transparent; margin: 0 auto 36px; }
+  .video-only .video-area.missing video { display: none; }
+  .video-only .video-area.missing .ph { display: block; }
+  .reveal.has-dark-background .controls { color: #fff; }
+
+  /* ---------- 7. Cierre (estilo "frase principal") ---------- */
+  .closing .content { left: 345px; right: 345px; top: 170px; text-align: center; }
+  .closing .logo { width: 190px; margin: 0 auto 34px; }
+  .closing h2 { font-size: 86px; font-weight: 400; }
+  .closing .thanks { margin-top: 44px; font-size: 34px; }
+</style>
+</head>
+<body>
+
+<div class="reveal">
+  <div class="slides">
+
+    <!-- 1 · GANCHO -->
+    <section class="hook">
+      <div class="deco">
+        <div class="circle" style="left:-260px; top:760px; width:560px; height:560px"></div>
+        <div class="frame std"></div><div class="vline tl"></div><div class="vline br"></div>
+      </div>
+      <div class="content">
+        <h2 class="slide-title">Si manejas en Tarija… ¿alguna vez te pasó esto?</h2>
+        <div class="photos">
+          <!-- Para poner la foto: guárdala en img/ con el nombre indicado. Si no existe, se ve el espacio gris. -->
+          <figure class="photo fragment rise">
+            <div class="ph-box">
+              <img src="img/foto_choque.jpg" style="object-position:70% 50%" alt="" onerror="this.remove()">
+              <div class="ph"><b>Foto pendiente</b>Calle detenida por un choque<br>img/foto_choque.jpg</div>
+            </div>
+            <figcaption><span class="badge sm">01</span>Un choque que tranca la calle</figcaption>
+          </figure>
+          <figure class="photo fragment rise">
+            <div class="ph-box">
+              <img src="img/foto_gasolina.jpg" alt="" onerror="this.remove()">
+              <div class="ph"><b>Foto pendiente</b>Fila para cargar gasolina<br>img/foto_gasolina.jpg</div>
+            </div>
+            <figcaption><span class="badge sm">02</span>Horas en la fila de la gasolina</figcaption>
+          </figure>
+          <figure class="photo fragment rise">
+            <div class="ph-box">
+              <img src="img/foto_trafico.jpg" style="object-position:62% 50%" alt="" onerror="this.remove()">
+              <div class="ph"><b>Foto pendiente</b>Congestionamiento<br>img/foto_trafico.jpg</div>
+            </div>
+            <figcaption><span class="badge sm">03</span>Un tráfico que no avanza</figcaption>
+          </figure>
+        </div>
+      </div>
+      <aside class="notes">
+        Empieza preguntando al público: "Si manejas en Tarija, ¿alguna vez te pasó esto?".
+        Avanza y aparece cada foto: el choque, la fila de gasolina y el tráfico. Deja que se identifiquen; no expliques nada todavía.
+      </aside>
+    </section>
+
+    <!-- 2 · LA PROMESA -->
+    <section class="promise">
+      <div class="deco">
+        <div class="circle" style="left:-718px; top:0; width:1079px; height:1079px"></div>
+        <div class="frame std"></div><div class="vline tl"></div><div class="vline br"></div>
+      </div>
+      <p class="content lead">Tiempo perdido que nadie te devuelve…</p>
+      <div class="content box fragment rise">
+        <h2>Nosotros traemos la solución para <b>salvar tu tiempo</b></h2>
+      </div>
+      <aside class="notes">
+        Pausa. Primero la frase pequeña: tiempo perdido que nadie te devuelve.
+        Avanza y di con fuerza: "Nosotros traemos la solución para salvar tu tiempo".
+      </aside>
+    </section>
+
+    <!-- 3 · LA MARCA -->
+    <section class="brand">
+      <div class="deco">
+        <div class="circle" style="left:1542px; top:27px; width:1027px; height:1027px"></div>
+        <div class="frame std"></div><div class="vline tl"></div><div class="vline br"></div>
+      </div>
+      <div class="content">
+        <img class="logo" src="img/logo_churoviaje.png" alt="Logo de ChuroViaje">
+        <h1>ChuroViaje</h1>
+        <p class="sub">Rutas, avisos en la calle y combustible en Tarija</p>
+      </div>
+      <aside class="notes">
+        Presenta el nombre: ChuroViaje. Una app para moverte por Tarija sin sorpresas.
+      </aside>
+    </section>
+
+    <!-- 4 · QUÉ HACE -->
+    <section class="what">
+      <div class="deco">
+        <div class="circle" style="left:1610px; top:-170px; width:400px; height:400px"></div>
+        <div class="frame std"></div><div class="vline tl"></div><div class="vline br"></div>
+      </div>
+      <div class="content">
+        <h2 class="slide-title">¿Qué hace ChuroViaje?</h2>
+        <div class="features">
+          <div class="feature fragment rise">
+            <div class="phone"><img src="img/mapa_eventos.jpg" alt="Mapa con avisos"></div>
+            <div class="head"><span class="badge sm">01</span><h3>Ves lo que pasa</h3></div>
+            <p>Choques, controles y bloqueos en el mapa, al momento.</p>
+          </div>
+          <div class="feature fragment rise">
+            <div class="phone"><img src="img/navegacion.jpg" alt="Navegación"></div>
+            <div class="head"><span class="badge sm">02</span><h3>Llegas rápido</h3></div>
+            <p>Te guía calle por calle y te propone otro camino si algo se tranca.</p>
+          </div>
+          <div class="feature fragment rise">
+            <div class="phone"><img src="img/surtidores.jpg" alt="Surtidores"></div>
+            <div class="head"><span class="badge sm">03</span><h3>Hallas gasolina</h3></div>
+            <p>Qué surtidor tiene gasolina o diésel, antes de salir de casa.</p>
+          </div>
+          <div class="feature fragment rise">
+            <div class="phone"><img src="img/reportar.jpg" alt="Avisar un evento"></div>
+            <div class="head"><span class="badge sm">04</span><h3>Ayudas a todos</h3></div>
+            <p>Con dos toques avisas de un choque o un control.</p>
+          </div>
+        </div>
+      </div>
+      <aside class="notes">
+        Cuatro cosas, una por una:
+        1) Ves en el mapa lo que pasa: choques, controles, bloqueos.
+        2) Te lleva por el camino más rápido y te avisa si conviene cambiar.
+        3) Te dice en qué surtidor hay gasolina o diésel.
+        4) Tú también avisas, y entre todos nos ayudamos.
+      </aside>
+    </section>
+
+    <!-- 5 · POR QUÉ ES SEGURO -->
+    <section class="trust">
+      <div class="deco">
+        <div class="circle" style="left:1700px; top:-260px; width:520px; height:520px"></div>
+        <div class="frame std"></div><div class="vline tl"></div><div class="vline br"></div>
+      </div>
+      <div class="content title">
+        <h2 class="slide-title">¿Por qué es seguro?</h2>
+        <p class="sub">Tu información es tuya. Así la cuidamos.</p>
+      </div>
+      <ol class="reasons">
+        <li class="fragment rise"><span class="badge sm">01</span><div><b>Sin contraseñas nuevas</b><span>Entras con tu cuenta de Google. No guardamos ninguna contraseña.</span></div></li>
+        <li class="fragment rise"><span class="badge sm">02</span><div><b>Nadie sabe quién avisó</b><span>Los avisos se ven sin tu nombre, y nadie ve tu ubicación ni tus recorridos.</span></div></li>
+        <li class="fragment rise"><span class="badge sm">03</span><div><b>Tu ubicación, solo si tú quieres</b><span>Solo con la app abierta, puedes quitar el permiso y no guardamos tus viajes.</span></div></li>
+        <li class="fragment rise"><span class="badge sm">04</span><div><b>Los avisos falsos desaparecen</b><span>Si otros conductores dicen que es falso, se quita del mapa. Los viejos se borran solos.</span></div></li>
+        <li class="fragment rise"><span class="badge sm">05</span><div><b>Tus datos viajan con candado</b><span>Todo va protegido, igual que en la app de tu banco.</span></div></li>
+      </ol>
+      <div class="phone"><img src="img/inicio_sesion.jpg" alt="Inicio de sesión con Google"></div>
+      <aside class="notes">
+        Sin palabras técnicas. Cinco ideas:
+        1) Entras con Google, no hay otra contraseña que cuidar.
+        2) Nadie sabe quién puso el aviso ni dónde estás.
+        3) Tu ubicación solo con la app abierta; tú decides.
+        4) Los mismos conductores votan y los avisos falsos se van.
+        5) Todo viaja protegido, como en la app del banco.
+      </aside>
+    </section>
+
+    <!-- 6 · ENTRADA AL VIDEO (estilo "sección" de la plantilla) -->
+    <section class="demo">
+      <div class="deco">
+        <div class="circle" style="left:1350px; top:0; width:1079px; height:1079px"></div>
+        <div class="frame std"></div><div class="vline tl"></div><div class="vline br"></div>
+      </div>
+      <div class="content">
+        <h2>Míralo en acción</h2>
+      </div>
+      <aside class="notes">"Ahora, véanlo en acción." Avanza y el video empieza solo.</aside>
+    </section>
+
+    <!-- 7 · SOLO EL VIDEO -->
+    <section class="video-only" data-background-color="#333333">
+      <!-- Video recortado de Alex -->
+      <div class="video-area" id="videoBox">
+        <video id="videoAlex" src="video/video_alex_recortado.mp4" controls muted playsinline preload="auto" data-autoplay></video>
+        <div class="ph"><div class="play"></div><b>Video pendiente</b>video/video_alex_recortado.mp4</div>
+      </div>
+      <aside class="notes">El video empieza solo. Puedes pausar o adelantar con los controles. Al terminar, avanza al cierre.</aside>
+    </section>
+
+    <!-- 8 · CIERRE -->
+    <section class="closing">
+      <div class="deco">
+        <div class="circle" style="left:422px; top:640px; width:1079px; height:1079px"></div>
+        <div class="frame" style="left:-4px; top:111px; width:1950px; height:857px"></div>
+      </div>
+      <div class="content">
+        <img class="logo" src="img/logo_churoviaje.png" alt="Logo de ChuroViaje">
+        <h2>Menos tiempo en la calle.<br>Más tiempo para ti.</h2>
+        <p class="thanks">ChuroViaje · ¡Gracias!</p>
+      </div>
+      <aside class="notes">Cierra con la frase y agradece.</aside>
+    </section>
+
+  </div>
+</div>
+
+<script src="lib/reveal.js"></script>
+<script src="lib/plugin/notes.js"></script>
+<script>
+  // Si el video todavía no está en la carpeta, se muestra el espacio gris.
+  (function () {
+    var v = document.getElementById('videoAlex'), box = document.getElementById('videoBox');
+    // El video se muestra siempre; el espacio gris solo aparece si el archivo no se puede abrir.
+    function falta() { box.classList.add('missing'); }
+    function hay() { box.classList.remove('missing'); }
+    v.addEventListener('error', falta);
+    v.addEventListener('loadedmetadata', hay);
+    v.addEventListener('loadeddata', hay);
+    if (v.error || v.networkState === 3) falta();
+    if (v.readyState >= 1) hay();
+  })();
+
+  Reveal.initialize({
+    width: 1920, height: 1080, margin: 0,
+    center: false, hash: true,
+    controls: true, progress: true,
+    slideNumber: false,
+    transition: 'fade', backgroundTransition: 'fade',
+    plugins: [ RevealNotes ]
+  });
+</script>
+</body>
+</html>
